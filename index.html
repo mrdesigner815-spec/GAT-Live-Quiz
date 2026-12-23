@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الاختبار المباشر | GAT Mentor</title>
+<meta name="description" content="اختبار جماعي مباشر لطلاب GAT Mentor في القسم اللفظي إنجليزي: ادخل برمز الاختبار، حل من جوالك، وشاهد ترتيبك.">
+<meta name="theme-color" content="#1b2f6e">
+<link rel="icon" href="assets/icon.png">
+<meta property="og:title" content="GAT Mentor | الاختبار المباشر">
+<meta property="og:description" content="ادخل برمز الاختبار، حل من جوالك، وشاهد ترتيبك مباشرة.">
+<meta property="og:image" content="assets/banner.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.join h1{text-align:center}
+.join .lead{text-align:center;margin:0 0 6px}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.stats span{background:#f1f5fb;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.9rem;color:var(--navy)}
+/* lobby */
+.lobby{text-align:center;padding:34px 20px}
+.pulse{width:86px;height:86px;border-radius:50%;margin:6px auto 14px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:2.2rem;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(76,184,46,.5)}70%{box-shadow:0 0 0 22px rgba(76,184,46,0)}100%{box-shadow:0 0 0 0 rgba(76,184,46,0)}}
+.rules{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.rules li{background:#f6f8fc;border-radius:12px;padding:10px 14px;font-weight:600}
+/* quiz */
+.qbar{position:sticky;top:0;z-index:20;background:rgba(243,246,251,.94);backdrop-filter:blur(8px);padding:10px 0 8px}
+.qbar .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.timer{font-family:"Lexend";font-weight:700;font-size:1.25rem;color:var(--navy);background:#fff;border-radius:12px;padding:4px 12px;box-shadow:var(--shadow);direction:ltr;min-width:92px;text-align:center}
+.timer.low{color:#fff;background:var(--bad)}
+.score{font-weight:800;color:var(--ok)}
+.prog{height:8px;background:#dde4ef;border-radius:99px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#7fd65f);width:0;transition:width .4s;border-radius:99px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;direction:ltr;justify-content:center}
+.dot{width:30px;height:30px;border-radius:9px;border:0;background:var(--none);color:var(--muted);font-family:"Lexend";font-size:.78rem;font-weight:700;padding:0}
+.dot.cur{outline:3px solid var(--navy);outline-offset:1px}
+.dot.ok{background:var(--ok);color:#fff}.dot.bad{background:var(--bad);color:#fff}
+.sec{display:inline-block;background:#eef3fb;color:var(--navy);font-weight:800;border-radius:999px;padding:4px 12px;font-size:.88rem}
+.qnum{font-family:"Lexend";color:var(--muted);font-weight:600;margin:10px 0 4px;direction:ltr;text-align:left}
+.qtext{font-size:1.2rem;font-weight:600;color:var(--ink);margin:0 0 14px;line-height:1.65}
+.qtext b{color:var(--navy)}
+.choices{display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;direction:ltr;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;font-family:"Lexend",sans-serif;font-size:1.02rem;color:var(--ink);transition:border-color .15s,background .15s,transform .1s;min-height:58px}
+.choice:hover{border-color:var(--navy)}
+.choice .L{width:34px;height:34px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.choice:nth-child(2) .L{background:#2f8fd8}.choice:nth-child(3) .L{background:var(--gold)}.choice:nth-child(4) .L{background:#8e44ad}
+.choice.picked.ok{background:var(--ok-bg);border-color:var(--ok)}
+.choice.picked.bad{background:var(--bad-bg);border-color:var(--bad)}
+.choices.locked .choice{pointer-events:none}
+.fb{margin:12px 0 0;font-weight:800;font-size:1.1rem;text-align:center;min-height:1.7em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.qnav{display:flex;gap:10px;justify-content:space-between;margin-top:16px}
+.passage{background:#fffaf0;border:2px solid #f1e2bd;border-radius:14px;padding:14px 16px;margin:12px 0}
+.passage summary{font-weight:800;color:var(--gold-2);cursor:pointer}
+.passage h3{font-family:"Lexend";color:var(--navy);font-size:1.05rem;margin:10px 0 6px;direction:ltr;text-align:left}
+.passage p{direction:ltr;text-align:left;font-family:"Lexend";font-size:.98rem;margin:0 0 10px;line-height:1.75}
+.passage p span.pn{display:inline-block;background:var(--gold);color:#fff;border-radius:6px;font-size:.75rem;padding:0 6px;margin-right:6px}
+.pausebox{position:fixed;inset:0;background:rgba(19,35,79,.78);color:#fff;display:grid;place-items:center;z-index:60;text-align:center;padding:20px}
+.pausebox div{font-size:1.4rem;font-weight:800}
+/* result */
+.result{text-align:center}
+.bigscore{font-family:"Lexend";font-size:3.6rem;font-weight:800;color:var(--navy);line-height:1;margin:10px 0;direction:ltr}
+.bigscore small{font-size:1.5rem;color:var(--muted)}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;margin:8px auto;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6ebf3 0);display:grid;place-items:center}
+.ring>div{width:136px;height:136px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.rank{font-weight:800;color:var(--gold-2);font-size:1.15rem}
+.board{list-style:none;padding:0;margin:14px 0 0;text-align:right}
+.board li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;margin:6px 0;background:#f6f8fc}
+.board li.me{background:#fff7e3;border:2px solid var(--gold)}
+.board .r{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none}
+.board li:nth-child(1) .r{background:#e2b007}.board li:nth-child(2) .r{background:#9aa5b5}.board li:nth-child(3) .r{background:#c8783a}
+.board .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .sc{font-family:"Lexend";font-weight:700;color:var(--ok)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0 8px}
+.pod{flex:1;max-width:150px;text-align:center}
+.pod .bar{border-radius:12px 12px 0 0;color:#fff;font-family:"Lexend";font-size:2rem;font-weight:800;display:grid;place-items:center}
+.pod.p1 .bar{height:130px;background:linear-gradient(#f4d36b,#d9a514)}.pod.p2 .bar{height:95px;background:linear-gradient(#cfd6e0,#9aa5b5)}.pod.p3 .bar{height:70px;background:linear-gradient(#e8b68c,#c8783a)}
+.pod .who{font-weight:800;font-size:.95rem;word-break:break-word}.pod .pts{font-family:"Lexend";color:var(--muted);font-weight:700}
+.medal{font-size:2rem;line-height:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img class="logo" src="assets/logo.png" alt="GAT Mentor" width="77" height="50"><span class="badge" id="hdrBadge">الاختبار المباشر</span></header>
+
+  <!-- JOIN -->
+  <main id="vJoin">
+    <img class="banner" src="assets/banner.jpg" alt="GAT MENTOR: لا تحفظ الإجابة... اكتشف شفرتها. THINK · DECODE · MASTER" width="1196" height="674">
+    <section class="card join">
+      <h1>ادخل الاختبار المباشر</h1>
+      <p class="lead muted">اكتب رمز الاختبار من معلمك واسمك، وابدأ التحدي مع زملائك.</p>
+      <div class="stats"><span>30 سؤال</span><span>كل سؤال بدرجة</span><span>الدرجة من 30</span></div>
+      <form id="joinForm" novalidate>
+        <label class="field"><span>رمز الاختبار</span><input id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" required></label>
+        <label class="field"><span>اسمك</span><input id="name" maxlength="30" autocomplete="name" placeholder="مثال: فيصل أحمد" required></label>
+        <button class="btn primary block" id="joinBtn" type="submit">ادخل الاختبار</button>
+        <p class="err" id="joinErr" role="alert"></p>
+      </form>
+    </section>
+    <div id="channel"></div>
+  </main>
+
+  <!-- LOBBY (live, waiting) -->
+  <main id="vLobby" class="hidden">
+    <section class="card lobby">
+      <div class="pulse" aria-hidden="true">✓</div>
+      <h1>أهلًا <span id="lbName"></span>!</h1>
+      <p>دخلت الاختبار بنجاح. انتظر حتى يبدأ المعلم، وستظهر الأسئلة هنا تلقائيًا.</p>
+      <p class="muted" id="lbCount"></p>
+      <ul class="rules"><li>30 سؤالًا: الدرس الأول، الدرس الثاني، وقطعة استيعاب.</li><li>كل إجابة صحيحة بدرجة واحدة، والمجموع من 30.</li><li>تقدر تتخطى السؤال وترجع له قبل نهاية الوقت.</li><li>الترتيب بالدرجة، وعند التعادل الأسرع يتقدم.</li></ul>
+      <button class="btn ghost sm" type="button" data-leave>ليس أنا؟ ادخل باسم آخر</button>
+    </section>
+  </main>
+
+  <!-- READY (async, not started) -->
+  <main id="vReady" class="hidden">
+    <section class="card">
+      <h1 id="rdTitle"></h1>
+      <p>أهلًا <b id="rdName"></b>! هذا الاختبار مفتوح، وتقدر تحله الآن في أي وقت قبل الموعد.</p>
+      <ul class="rules" id="rdRules"></ul>
+      <button class="btn primary block" id="beginBtn" type="button">ابدأ الاختبار الآن</button>
+      <p class="err" id="rdErr" role="alert"></p>
+      <button class="btn ghost sm" type="button" data-leave>ليس أنا؟ ادخل باسم آخر</button>
+    </section>
+  </main>
+
+  <!-- QUIZ -->
+  <main id="vQuiz" class="hidden">
+    <div class="qbar">
+      <div class="row"><span class="timer" id="qTimer" aria-live="off">--:--</span><b id="qProg" class="en" style="text-align:center"></b><span class="score">✓ <span id="qScore">0</span></span></div>
+      <div class="prog" aria-hidden="true"><i id="qBar"></i></div>
+    </div>
+    <section class="card">
+      <span class="sec" id="qSec"></span>
+      <details class="passage hidden" id="qPassage"><summary>📖 القطعة: اقرأها ثم أجب</summary><div id="psgBody"></div></details>
+      <p class="qnum" id="qNum"></p>
+      <p class="qtext en" id="qText"></p>
+      <div class="choices" id="qChoices"></div>
+      <p class="fb" id="qFb" aria-live="polite"></p>
+      <div class="qnav">
+        <button class="btn ghost sm" id="skipBtn" type="button">تخطَّ السؤال ←</button>
+        <button class="btn ghost sm" id="finishBtn" type="button">إنهاء الاختبار</button>
+      </div>
+      <div class="dots" id="qDots" aria-label="الأسئلة"></div>
+    </section>
+  </main>
+
+  <!-- RESULT -->
+  <main id="vDone" class="hidden">
+    <section class="card result">
+      <h1 id="dnHead">أحسنت!</h1>
+      <div class="ring" id="dnRing"><div><div class="bigscore"><span id="dnScore">0</span><small>/30</small></div></div></div>
+      <p class="rank" id="dnRank"></p>
+      <p class="muted" id="dnMsg"></p>
+      <div id="dnPodium"></div>
+      <h2 style="margin-top:14px">لوحة الترتيب</h2>
+      <ol class="board" id="dnBoard"></ol>
+      <p class="muted" id="dnWait"></p>
+    </section>
+    <div id="channel2"></div>
+  </main>
+
+  <p class="foot">GAT Mentor · THINK · DECODE · MASTER</p>
+</div>
+<div class="pausebox hidden" id="pauseBox"><div>⏸️ الاختبار متوقف مؤقتًا<br><small style="font-weight:600">انتظر المعلم، وسيكمل الوقت من حيث توقف</small></div></div>
+
+<script src="common.js"></script>
+<script>
+(() => {
+const { rpc, $, $$, esc, mmss, longLeft, fmtDate, toast, ask, confetti, renderChannel } = GQ;
+const LETTERS = ['A','B','C','D'];
+const pageLink = location.origin + location.pathname;
+let me = null;          // {player_id, token, code, name}
+let st = null;          // last state
+let Q = null;           // {sections, passage, questions}
+let cur = 0, busy = false, leftAt = 0, leftVal = null, pollT = null, tickT = null, boardShown = false, celebrated = false;
+
+const views = ['vJoin','vLobby','vReady','vQuiz','vDone'];
+function show(v){ views.forEach(id => $('#'+id).classList.toggle('hidden', id !== v)); window.scrollTo({top:0}); }
+const storeKey = c => 'gq_player_' + c;
+
+renderChannel($('#channel'), pageLink);
+
+// ----- join -----
+const params = new URLSearchParams(location.search);
+const pin = $('#pin');
+pin.value = (params.get('code') || '').replace(/\D/g,'').slice(0,6);
+pin.addEventListener('input', () => pin.value = pin.value.replace(/\D/g,'').slice(0,6));
+if (pin.value.length === 6) $('#name').focus();
+
+$('#joinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = pin.value.trim(), name = $('#name').value.trim();
+  $('#joinErr').textContent = '';
+  if (code.length !== 6) return $('#joinErr').textContent = 'رمز الاختبار 6 أرقام.';
+  if (name.length < 2) return $('#joinErr').textContent = GQ.ERR.BAD_NAME;
+  const b = $('#joinBtn'); b.disabled = true; b.textContent = 'جارٍ الدخول...';
+  try {
+    const r = await rpc('gq_join', { p_code: code, p_name: name });
+    me = { player_id: r.player_id, token: r.token, code, name: r.name };
+    localStorage.setItem(storeKey(code), JSON.stringify(me));
+    localStorage.setItem('gq_last', code);
+    history.replaceState(null, '', '?code=' + code);
+    await refresh(true);
+  } catch (err) { $('#joinErr').textContent = err.message; }
+  finally { b.disabled = false; b.textContent = 'ادخل الاختبار'; }
+});
+
+$$('[data-leave]').forEach(b => b.onclick = async () => {
+  if (!await ask('تدخل باسم آخر؟', 'ستخرج من هذا الجهاز، ويبقى اسمك الحالي في قائمة المعلم.', 'نعم، اسم آخر')) return;
+  if (me) localStorage.removeItem(storeKey(me.code));
+  stop(); me = null; Q = null; show('vJoin');
+});
+
+// resume
+(async () => {
+  const code = pin.value || localStorage.getItem('gq_last');
+  if (!code) return;
+  const saved = localStorage.getItem(storeKey(code));
+  if (!saved) return;
+  try { me = JSON.parse(saved); await refresh(true); }
+  catch (_) { localStorage.removeItem(storeKey(code)); me = null; show('vJoin'); }
+})();
+
+// ----- state machine -----
+function stop(){ clearTimeout(pollT); clearInterval(tickT); }
+function schedule(ms){ clearTimeout(pollT); pollT = setTimeout(() => refresh(false), ms); }
+
+async function refresh(first){
+  if (!me) return;
+  try { st = await rpc('gq_state', { p_player: me.player_id, p_token: me.token }); }
+  catch (err) {
+    if (err.code === 'NO_PLAYER') { localStorage.removeItem(storeKey(me.code)); me = null; stop(); show('vJoin'); $('#joinErr').textContent = err.message; return; }
+    if (first) { show('vJoin'); $('#joinErr').textContent = err.message; return; }
+    return schedule(4000);
+  }
+  setLeft(st.left);
+  $('#pauseBox').classList.toggle('hidden', st.status !== 'paused' || st.finished);
+  $('#hdrBadge').textContent = st.mode === 'live' ? 'مباشر' : 'مفتوح حتى موعد';
+
+  if (st.finished || st.status === 'ended') { await showDone(); return schedule(st.status === 'ended' ? 15000 : 5000); }
+  if (st.mode === 'live' && st.status === 'lobby') {
+    $('#lbName').textContent = st.name;
+    $('#lbCount').textContent = `${st.players} طالب في الاختبار حتى الآن`;
+    show('vLobby'); return schedule(2000);
+  }
+  if (st.mode === 'async' && !st.started) { showReady(); return schedule(15000); }
+  // running / paused
+  if (!Q) {
+    try { Q = await rpc('gq_questions', { p_player: me.player_id, p_token: me.token }); }
+    catch (err) { return schedule(3000); }
+    cur = firstOpen(0);
+    show('vQuiz'); renderQ();
+  } else if ($('#vQuiz').classList.contains('hidden')) { show('vQuiz'); renderQ(); }
+  else paintBar();
+  schedule(st.status === 'paused' ? 2000 : 5000);
+}
+
+function setLeft(v){
+  leftVal = v; leftAt = Date.now();
+  clearInterval(tickT);
+  tickT = setInterval(paintTimer, 500); paintTimer();
+}
+function nowLeft(){
+  if (leftVal == null) return null;
+  if (st && st.status === 'paused') return leftVal;
+  return Math.max(0, leftVal - (Date.now() - leftAt) / 1000);
+}
+function paintTimer(){
+  const t = $('#qTimer'), l = nowLeft();
+  t.textContent = l == null ? '∞' : (l > 86400 ? longLeft(l) : mmss(l));
+  t.classList.toggle('low', l != null && l <= 60);
+  if (l === 0 && st && !st.finished && st.status !== 'ended' && !$('#vQuiz').classList.contains('hidden')) {
+    clearInterval(tickT); schedule(800);
+  }
+}
+
+function showReady(){
+  $('#rdTitle').textContent = st.title;
+  $('#rdName').textContent = st.name;
+  const lim = st.duration > 0 ? `${Math.round(st.duration/60)} دقيقة تبدأ من لحظة ضغطك على «ابدأ».` : 'بدون وقت محدد.';
+  $('#rdRules').innerHTML = `<li>30 سؤالًا: الدرس الأول، الدرس الثاني، وقطعة استيعاب.</li>
+    <li>كل إجابة صحيحة بدرجة، والمجموع من 30.</li><li>الوقت: ${esc(lim)}</li>
+    ${st.deadline ? `<li>آخر موعد للاختبار: ${esc(fmtDate(st.deadline))}</li>` : ''}
+    <li>بعد ما تخلص تشوف درجتك وترتيبك بين زملائك.</li>`;
+  show('vReady');
+}
+$('#beginBtn').onclick = async () => {
+  const b = $('#beginBtn'); b.disabled = true;
+  try { st = await rpc('gq_begin', { p_player: me.player_id, p_token: me.token }); await refresh(false); }
+  catch (err) { $('#rdErr').textContent = err.message; }
+  finally { b.disabled = false; }
+};
+
+// ----- quiz -----
+const total = () => Q ? Q.questions.length : 30;
+const ansOf = i => st && st.answers ? st.answers[String(i)] : undefined;
+function firstOpen(from){
+  for (let k = 0; k < total(); k++) { const i = (from + k) % total(); if (ansOf(i) === undefined) return i; }
+  return -1;
+}
+function hl(s){ return esc(s).replace(/\b([A-Z]{3,})\b/g, '<b>$1</b>'); }
+
+function renderPassage(){
+  const p = Q.passage; if (!p) return;
+  $('#psgBody').innerHTML = `<h3>${esc(p.title)}</h3>` + p.paras.map((x,i) => `<p><span class="pn">${i+1}</span>${esc(x)}</p>`).join('');
+}
+function renderQ(){
+  if (cur < 0) return;
+  const q = Q.questions[cur], sec = Q.sections[q.s] || {};
+  $('#qSec').textContent = sec.ar || '';
+  const isRead = !!Q.passage && q.s === Q.sections.length - 1;
+  const pd = $('#qPassage');
+  pd.classList.toggle('hidden', !isRead);
+  if (isRead && !pd.dataset.done) { renderPassage(); pd.open = true; pd.dataset.done = 1; }
+  $('#qNum').textContent = `Question ${cur + 1} of ${total()}`;
+  $('#qText').innerHTML = hl(q.q);
+  const a = ansOf(cur);
+  const box = $('#qChoices');
+  box.className = 'choices' + (a !== undefined ? ' locked' : '');
+  box.innerHTML = q.c.map((c,i) => `<button class="choice" type="button" data-i="${i}"><span class="L">${LETTERS[i]}</span><span>${esc(c)}</span></button>`).join('');
+  $$('.choice', box).forEach(b => b.onclick = () => pick(+b.dataset.i, b));
+  $('#qFb').className = 'fb'; $('#qFb').textContent = a === undefined ? '' : (a ? '✓ أجبت عنه إجابة صحيحة' : '✗ أجبت عنه، والإجابة كانت خطأ');
+  paintBar();
+}
+function paintBar(){
+  if (!st) return;
+  $('#qProg').textContent = `${st.answered} / ${st.total}`;
+  $('#qScore').textContent = st.score;
+  $('#qBar').style.width = (st.answered / st.total * 100) + '%';
+  const d = $('#qDots');
+  d.innerHTML = Array.from({length: total()}, (_, i) => { const a = ansOf(i); return `<button type="button" class="dot ${a === true ? 'ok' : a === false ? 'bad' : ''} ${i === cur ? 'cur' : ''}" data-i="${i}" aria-label="سؤال ${i+1}">${i+1}</button>`; }).join('');
+  $$('.dot', d).forEach(b => b.onclick = () => { cur = +b.dataset.i; renderQ(); window.scrollTo({top:0,behavior:'smooth'}); });
+}
+async function pick(i, btn){
+  if (busy || ansOf(cur) !== undefined) return;
+  busy = true; $('#qChoices').classList.add('locked');
+  try {
+    const r = await rpc('gq_answer', { p_player: me.player_id, p_token: me.token, p_q: cur, p_choice: i });
+    st.answers = st.answers || {}; st.answers[String(cur)] = r.correct;
+    st.score = r.score; st.answered = r.answered; st.finished = r.finished;
+    btn.classList.add('picked', r.correct ? 'ok' : 'bad');
+    const fb = $('#qFb'); fb.className = 'fb ' + (r.correct ? 'ok' : 'bad');
+    fb.textContent = r.correct ? pickOne(['✓ صحيح! ممتاز','✓ إجابة صحيحة! استمر','✓ رائع!']) : '✗ إجابة خطأ، ركّز في السؤال القادم';
+    paintBar();
+    setTimeout(() => {
+      busy = false;
+      if (r.finished) return refresh(false);
+      const n = firstOpen(cur + 1); if (n >= 0) { cur = n; renderQ(); window.scrollTo({top:0,behavior:'smooth'}); }
+    }, 900);
+  } catch (err) {
+    busy = false; $('#qChoices').classList.remove('locked');
+    toast(err.message, 'bad');
+    if (['ENDED','TIME_UP','FINISHED','PAUSED','NO_PLAYER'].includes(err.code)) refresh(false);
+  }
+}
+const pickOne = a => a[Math.random() * a.length | 0];
+$('#skipBtn').onclick = () => { const n = firstOpen(cur + 1); if (n >= 0 && n !== cur) { cur = n; renderQ(); } else toast('هذا آخر سؤال لم تُجب عنه'); };
+$('#finishBtn').onclick = async () => {
+  const left = st.total - st.answered;
+  if (!await ask('تنهي الاختبار الآن؟', left ? `باقي ${left} سؤال بدون إجابة، ولن تقدر ترجع لها بعد الإنهاء.` : 'ستظهر لك درجتك وترتيبك.', 'نعم، أنهِ الاختبار', left > 0)) return;
+  try { st = await rpc('gq_finish', { p_player: me.player_id, p_token: me.token }); await refresh(false); } catch (err) { toast(err.message, 'bad'); }
+};
+
+// ----- result -----
+async function showDone(){
+  $('#pauseBox').classList.add('hidden');
+  if ($('#vDone').classList.contains('hidden')) { show('vDone'); renderChannel($('#channel2'), pageLink); }
+  const pct = Math.round(st.score / st.total * 100);
+  $('#dnScore').textContent = st.score;
+  $('#dnScore').nextElementSibling.textContent = '/' + st.total;
+  $('#dnRing').style.setProperty('--p', pct);
+  $('#dnHead').textContent = pct >= 90 ? 'أداء بطل! 🏆' : pct >= 70 ? 'أحسنت! 👏' : pct >= 50 ? 'بداية جيدة 💪' : 'لا تستسلم! 📚';
+  $('#dnMsg').textContent = pct >= 70 ? 'استمر على نفس المستوى، وراجع الأسئلة التي أخطأت فيها.' : 'راجع درسَي GAT in 5 الأول والثاني على يوتيوب، ثم جرّب اختبارات الدروس القصيرة.';
+  if (!celebrated && pct >= 70) { celebrated = true; confetti(); }
+  try {
+    const b = await rpc('gq_board', { p_player: me.player_id, p_token: me.token });
+    const rows = b.rows; const myIdx = rows.findIndex(r => r.id === b.me);
+    const finishedCount = rows.filter(r => r.finished).length;
+    $('#dnRank').textContent = myIdx >= 0 ? `ترتيبك ${myIdx + 1} من ${rows.length}` : '';
+    const ended = b.status === 'ended';
+    $('#dnWait').textContent = ended ? 'انتهى الاختبار، وهذا الترتيب النهائي.' : `أنهى ${finishedCount} من ${rows.length}. الترتيب يتحدّث تلقائيًا حتى نهاية الاختبار.`;
+    const top = rows.slice(0, 3);
+    $('#dnPodium').innerHTML = ended && top.length ? `<div class="podium">${[1,0,2].filter(i => top[i]).map(i => `<div class="pod p${i+1}"><div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(top[i].name)}</div><div class="pts">${top[i].score}/${st.total}</div><div class="bar">${i+1}</div></div>`).join('')}</div>` : '';
+    if (ended && myIdx >= 0 && myIdx < 3 && !boardShown) { boardShown = true; confetti(180); }
+    const list = rows.slice(0, 10);
+    let html = list.map((r,i) => `<li class="${r.id === b.me ? 'me' : ''}"><span class="r">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="sc">${r.score}/${st.total}</span></li>`).join('');
+    if (myIdx >= 10) html += `<li class="me"><span class="r">${myIdx+1}</span><span class="nm">${esc(rows[myIdx].name)}</span><span class="sc">${rows[myIdx].score}/${st.total}</span></li>`;
+    $('#dnBoard').innerHTML = html;
+  } catch (_) {}
+}
+})();
+</script>
+</body>
+</html>
