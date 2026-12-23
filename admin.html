@@ -503,7 +503,7 @@ function renderStage(){
     st.innerHTML = `<div class="sg-top"><span class="qtype">السؤال ${h.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
         <button class="btn primary" id="sgBoard" type="button">لوحة الترتيب ←</button></div>
       <h2 class="sg-q en">${ANS.hl(q.q)}</h2>${chartHTML(q, h)}
-      ${h.expl ? `<div class="clue big"><b>💡 قرينة GAT:</b> ${esc(h.expl)}</div>` : ''}`;
+      ${h.expl ? `<div class="clue big"><b>💡 الشرح:</b> ${esc(h.expl)}</div>` : ''}`;
     $('#sgBoard').onclick = () => control('board');
   } else if (h.phase === 'board') {
     const top = P.slice(0, 5), last = h.q_index + 1 >= total;
