@@ -582,8 +582,11 @@ async function paintReview(){
   $('#rvNote').textContent = 'اضغط رقم أي سؤال لتشوف إجابتك والإجابة الصحيحة والشرح. الأخضر صح والأحمر خطأ.';
   if (!RV) { try { RV = await rpc('gq_review', { p_player: me.player_id, p_token: me.token }); } catch (_) { return; } }
   const items = RV.items || [];
-  $('#rvGrid').innerHTML = items.map(it => `<button type="button" class="${!it.mine ? '' : it.mine.correct ? 'ok' : 'bad'} ${rvOpen === it.i ? 'on' : ''}" data-ri="${it.i}" aria-label="السؤال ${it.i + 1}">${it.i + 1}</button>`).join('');
-  $$('[data-ri]', box).forEach(b => b.onclick = () => { rvOpen = +b.dataset.ri; FUN.sfx('pop'); paintReview(); setTimeout(() => { const c = $('#rvCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); });
+  const gridHTML = items.map(it => `<button type="button" class="${!it.mine ? '' : it.mine.correct ? 'ok' : 'bad'} ${rvOpen === it.i ? 'on' : ''}" data-ri="${it.i}" aria-label="السؤال ${it.i + 1}">${it.i + 1}</button>`).join('');
+  if ($('#rvGrid').dataset.h !== gridHTML) {
+    $('#rvGrid').dataset.h = gridHTML; $('#rvGrid').innerHTML = gridHTML;
+    $$('[data-ri]', box).forEach(b => b.onclick = () => { rvOpen = +b.dataset.ri; FUN.sfx('pop'); paintReview(); setTimeout(() => { const c = $('#rvCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); });
+  }
   // the teacher is showing a question on the big screen
   const L = st.review;
   if (L) {
