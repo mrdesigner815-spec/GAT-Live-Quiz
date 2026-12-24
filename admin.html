@@ -161,6 +161,7 @@
 .rv-stage{min-height:0}
 .rv-wrong{font-weight:700}.rv-wrong summary{cursor:pointer;color:var(--navy)}.rv-wrong .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rv-wrong .jchip{background:#f3f6fb;color:var(--ink)}
+.autobtn[aria-pressed=true]{border-color:#4cb82e;color:#2a7d15}
 </style>
 </head>
 <body>
@@ -523,7 +524,7 @@ function renderCards(){
 function renderStage(){
   const h = D.host, q = h.q, st = $('#stageIn'), P = D.players, total = D.total;
   const key = h.q_index + ':' + h.phase;
-  if (h.phase === 'lobby' || D.session.status === 'ended') { clearInterval(stageT); THEME.apply($('#stage'), null); return; }
+  if (h.phase === 'lobby' || D.session.status === 'ended') { clearInterval(stageT); clearInterval(autoT); THEME.apply($('#stage'), null); return; }
   S.th = THEME.forQ(D.session.theme, h.q_index); THEME.apply($('#stage'), S.th);
   if (h.phase === 'question') {
     S.startsAt = Date.now() + Math.max(0, h.starts_in || 0) * 1000;
@@ -543,19 +544,21 @@ function renderStage(){
   if (h.phase === 'reveal') {
     if (first) { FUN.music(null); FUN.sfx('gong'); }
     st.innerHTML = THEME.journey(S.th, h.q_index, total) + `<div class="sg-top">${THEME.badge(S.th)}<span class="qtype">السؤال ${h.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
-        <button class="btn primary" id="sgBoard" type="button">لوحة الترتيب ←</button></div>
+        ${autoBtn()}<button class="btn primary" id="sgBoard" type="button">لوحة الترتيب ←</button></div>
       <h2 class="sg-q en">${ANS.hl(q.q)}</h2>${chartHTML(q, h)}
       ${h.expl ? `<div class="clue big"><b>💡 الشرح:</b> ${esc(h.expl)}</div>` : ''}`;
-    $('#sgBoard').onclick = () => control('board');
+    $('#sgBoard').onclick = () => { clearInterval(autoT); control('board'); };
+    bindAuto(); if (first) startAuto(key, 'board', AUTO_REVEAL, 'sgBoard', 'لوحة الترتيب ←');
   } else if (h.phase === 'board') {
     const top = P.slice(0, 5), last = h.q_index + 1 >= total;
     FUN.sfx('pop');
     st.innerHTML = THEME.journey(S.th, h.q_index, total) + `<div class="sg-top">${THEME.badge(S.th)}<h2 style="margin:0">🏆 الترتيب بعد السؤال ${h.q_index + 1}</h2><span class="grow"></span>
-        <button class="btn primary" id="sgNext" type="button">${last ? 'النتائج النهائية 🏁' : 'السؤال التالي ←'}</button></div>
+        ${autoBtn()}<button class="btn primary" id="sgNext" type="button">${last ? 'النتائج النهائية 🏁' : 'السؤال التالي ←'}</button></div>
       <ol class="sg-board">${top.map((p, i) => `<li style="--w:${Math.max(8, (p.points || 0) / Math.max(1, top[0].points || 1) * 100)}%;animation-delay:${i * .12}s">
         <span class="r">${i+1}</span>${FUN.avatar(p.avatar, 52)}<span class="n">${esc(p.name)}</span>${p.streak >= 2 ? `<span class="fire">🔥${p.streak}</span>` : ''}<span class="bar"><i></i></span><span class="v">${(p.points||0).toLocaleString('en')}</span></li>`).join('')}</ol>
       ${P.length > 5 ? `<p class="muted" style="text-align:center">و ${P.length - 5} طالب آخر يشوفون ترتيبهم على جوالاتهم</p>` : ''}`;
-    $('#sgNext').onclick = () => control('next');
+    $('#sgNext').onclick = () => { clearInterval(autoT); control('next'); };
+    bindAuto(); startAuto(key, 'next', AUTO_BOARD, 'sgNext', last ? 'النتائج النهائية 🏁' : 'السؤال التالي ←');
   }
 }
 function paintQuestion(){
@@ -659,6 +662,35 @@ function paintReview(){
   $('#rvPrev').onclick = () => openReview(d.i - 1);
   $('#rvNext').onclick = () => openReview(d.i + 1);
   $('#rvPush').onclick = () => control('review', onPhones ? -1 : d.i);
+}
+
+// ----- automatic flow: answer screen, then the leaderboard, then the next question -----
+const AUTO_REVEAL = 8000, AUTO_BOARD = 20000;
+let autoT = null, autoState = null;
+const autoOn = () => localStorage.getItem('gq_auto') !== '0';
+const autoBtn = () => `<button class="btn ghost sm autobtn" id="sgAuto" type="button" aria-pressed="${autoOn()}" title="التنقل التلقائي بين الشاشات">${autoOn() ? '⏯ تلقائي: يعمل' : '⏸ تلقائي: متوقف'}</button>`;
+function bindAuto(){
+  const b = $('#sgAuto'); if (!b) return;
+  b.onclick = () => {
+    localStorage.setItem('gq_auto', autoOn() ? '0' : '1');
+    b.outerHTML = autoBtn(); bindAuto();
+    if (autoOn() && autoState) startAuto(autoState.key, autoState.action, autoState.ms, autoState.btn, autoState.label);
+    else { clearInterval(autoT); if (autoState) { const x = $('#' + autoState.btn); if (x) x.textContent = autoState.label; } }
+  };
+}
+function startAuto(key, action, ms, btn, label){
+  clearInterval(autoT);
+  autoState = { key, action, ms, btn, label };
+  if (!autoOn()) return;
+  const at = Date.now() + ms;
+  const paint = () => {
+    const b = $('#' + btn);
+    if (!b || S.key !== key || !autoOn()) { clearInterval(autoT); return; }
+    const left = Math.ceil((at - Date.now()) / 1000);
+    b.textContent = `${label} (${Math.max(0, left)})`;
+    if (left <= 0) { clearInterval(autoT); autoState = null; control(action); }
+  };
+  autoT = setInterval(paint, 250); paint();
 }
 async function control(action, value = null, player = null){
   try { await rpc('gq_admin_control', { p_tok: tok, p_session: sid, p_action: action, p_value: value, p_player: player }); await poll(); }
