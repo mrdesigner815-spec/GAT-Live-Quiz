@@ -39,8 +39,9 @@
 
   // ---- opening splash (once per visit) ----
   const KEY = 'gq_splash_' + location.pathname;
-  if (reduce || sessionStorage.getItem(KEY)) return;
-  sessionStorage.setItem(KEY, '1');
+  let seen = false;
+  try { seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, '1'); } catch (e) { seen = true; }
+  if (reduce || seen) return;
   const sp = document.createElement('div');
   sp.className = 'fx-splash';
   sp.setAttribute('role', 'presentation');
@@ -59,5 +60,6 @@
   document.body.appendChild(sp);
   const close = () => { if (!sp.isConnected) return; sp.classList.add('out'); setTimeout(() => sp.remove(), 500); };
   sp.addEventListener('click', close);
-  setTimeout(close, 2300);
+  setTimeout(close, 1800);
+  addEventListener('keydown', close, { once: true });
 })();
