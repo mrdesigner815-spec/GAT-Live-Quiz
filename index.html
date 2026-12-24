@@ -533,7 +533,7 @@ async function showDone(){
   $('#dnRing').style.setProperty('--p', pct);
   $('#dnPts').textContent = `${(st.points||0).toLocaleString('en')} نقطة`;
   $('#dnHead').textContent = pct >= 90 ? 'أداء بطل! 🏆' : pct >= 70 ? 'أحسنت! 👏' : pct >= 50 ? 'بداية جيدة 💪' : 'لا تستسلم! 📚';
-  $('#dnMsg').textContent = pct >= 70 ? 'استمر على نفس المستوى، وراجع الأسئلة التي أخطأت فيها.' : 'راجع درسَي GAT in 5 الأول والثاني على يوتيوب، ثم جرّب اختبارات الدروس القصيرة.';
+  $('#dnMsg').textContent = pct >= 70 ? 'استمر على نفس المستوى، وراجع الأسئلة التي أخطأت فيها.' : 'راجع دروس GAT in 5 على يوتيوب، ثم جرّب اختبارات الدروس القصيرة.';
   if (!celebrated && pct >= 70) { celebrated = true; confetti(); FUN.sfx('win'); }
   paintReview();
   try {
