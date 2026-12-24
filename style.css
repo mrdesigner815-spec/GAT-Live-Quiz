@@ -153,3 +153,110 @@ body.fx .card,body.fx .stage{box-shadow:0 14px 40px rgba(0,0,0,.22)}
 .fx-b svg{width:100%;height:100%}
 @keyframes fxBurst{0%{opacity:1;transform:translate(0,0) scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(200deg)}}
 @media (prefers-reduced-motion:reduce){.fx-bg,.fx-glow,.fx-grid,.fx-s{animation:none!important}.fx-s{display:none}}
+
+/* ---------- themed question worlds (themes.js) ---------- */
+[data-th]{position:relative;isolation:isolate}
+.th-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}
+body > .th-scene{position:fixed;border-radius:0}
+body[data-th] > .fx-bg{display:none}
+.th-svg{width:100%;height:100%;display:block}
+.th-svg *{transform-box:view-box}
+.sc-drift{animation:scDrift 80s linear infinite}
+@keyframes scDrift{from{transform:translateX(-1700px)}to{transform:translateX(1700px)}}
+.sc-wave{animation:scWave 6s linear infinite}
+@keyframes scWave{to{transform:translateX(-200px)}}
+.sc-bob{animation:scBob 3s ease-in-out infinite}
+@keyframes scBob{50%{transform:translateY(-18px)}}
+.sc-sway{animation:scSway 5s ease-in-out infinite alternate}
+@keyframes scSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.sc-pulse{animation:scPulse 3s ease-in-out infinite}
+@keyframes scPulse{50%{opacity:.08}}
+.sc-ship{animation:scShip 7s ease-in-out infinite}
+@keyframes scShip{0%,100%{transform:translate(1100px,600px) rotate(-2deg)}50%{transform:translate(1060px,612px) rotate(3deg)}}
+.sc-rise{animation:scRise 10s linear infinite}
+@keyframes scRise{to{transform:translateY(-1050px)}}
+.sc-swim{animation:scSwim 36s linear infinite}
+@keyframes scSwim{from{transform:translateX(-200px)}to{transform:translateX(1800px)}}
+.sc-subm{animation:scSub 40s linear infinite}
+@keyframes scSub{0%{transform:translate(-300px,0)}50%{transform:translate(800px,40px)}100%{transform:translate(1900px,0)}}
+.sc-twinkle{animation:scTw 3s ease-in-out infinite}
+@keyframes scTw{50%{opacity:.15}}
+.sc-blow{animation:scBlow 9s linear infinite}
+@keyframes scBlow{from{transform:translateX(0);opacity:0}20%{opacity:.7}to{transform:translateX(420px);opacity:0}}
+.sc-walk{animation:scWalk 70s linear infinite}
+@keyframes scWalk{from{transform:translateX(-220px)}to{transform:translateX(1800px)}}
+.sc-spin-slow{animation:scBob 8s ease-in-out infinite}
+.sc-comet{animation:scComet 9s ease-in infinite}
+@keyframes scComet{0%,70%{transform:translate(1700px,-60px);opacity:0}72%{opacity:1}100%{transform:translate(500px,380px);opacity:0}}
+.sc-rocket{animation:scRocket 6s ease-in-out infinite}
+@keyframes scRocket{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-40px)}}
+.sc-flame{transform-box:fill-box!important;transform-origin:50% 0;animation:scFlame .18s ease-in-out infinite alternate}
+@keyframes scFlame{to{transform:scaleY(.7)}}
+.sc-fly{animation:scFly 6s ease-in-out infinite alternate}
+@keyframes scFly{25%{transform:translate(30px,-20px);opacity:.3}50%{transform:translate(-10px,-40px);opacity:1}100%{transform:translate(40px,10px);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.th-svg *{animation:none!important}}
+
+/* answer tiles dressed for each world */
+[data-th] .tile{box-shadow:0 8px 0 rgba(0,0,0,.25),0 14px 24px rgba(0,0,0,.25)}
+[data-th=island] .tile{border:5px solid #7a4a1e;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 14px,transparent 14px 30px)}
+[data-th=sub] .tile{border:6px solid #d49400;border-radius:44px;background-image:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 45%)}
+[data-th=pyramids] .tile{border:5px solid #b5782c;border-radius:6px;background-image:linear-gradient(rgba(0,0,0,.12) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.1) 2px,transparent 2px);background-size:100% 26px,56px 26px}
+[data-th=space] .tile{border:2px solid rgba(255,255,255,.7);box-shadow:0 0 22px var(--tc),0 0 4px #fff inset}
+[data-th=jungle] .tile{border:5px solid #2e8b3a;border-radius:34px 8px 34px 8px}
+
+/* world badge and journey track */
+.th-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);color:var(--navy);border-radius:999px;padding:4px 14px 4px 6px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.th-ic{width:30px;height:30px;display:inline-grid}.th-ic svg{width:100%;height:100%}
+.journey{position:relative;height:44px;margin:4px 26px 6px 6px}
+.j-track{position:absolute;left:0;right:0;top:19px;height:8px;border-radius:8px;background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.j-track b{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffd23f,#4cb82e);transition:width .6s}
+.j-track i{position:absolute;top:1px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgba(27,47,110,.35)}
+.j-track i.done{background:#fff}.j-track i.now{background:#ffd23f}
+.j-mover{position:absolute;top:0;width:42px;height:42px;margin-left:-21px;transition:left .8s cubic-bezier(.3,1.4,.5,1);animation:scBob 1.6s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.j-mover svg{width:100%;height:100%}
+.j-goal{position:absolute;right:-26px;top:4px;font-size:1.7rem}
+.qbar .journey{margin:6px 30px 0 4px;height:38px}.qbar .j-mover{width:34px;height:34px;margin-left:-17px}.qbar .j-track{top:16px}.qbar .j-goal{font-size:1.4rem}
+
+/* review: any question by number */
+.rv-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.rv-grid button{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;font-family:"Lexend";font-weight:800;font-size:1rem;color:var(--navy);transition:transform .12s}
+.rv-grid button:hover{transform:translateY(-2px)}
+.rv-grid button.ok{background:var(--ok-bg);border-color:#9bdcb3;color:var(--ok)}
+.rv-grid button.bad{background:var(--bad-bg);border-color:#f3b0b0;color:var(--bad)}
+.rv-grid button.mid{background:#fff5df;border-color:#f3d48a;color:#a06a00}
+.rv-grid button.on{outline:3px solid #7c4dff;outline-offset:2px}
+.rv-card{border-radius:18px;background:#fff;padding:16px;margin-top:10px;box-shadow:var(--shadow)}
+.rv-mine{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-weight:800}
+.rv-mine .tag{border-radius:999px;padding:3px 12px}
+.rv-mine .tag.ok{background:var(--ok-bg);color:var(--ok)}.rv-mine .tag.bad{background:var(--bad-bg);color:var(--bad)}.rv-mine .tag.none{background:#eceff4;color:#5d6883}
+.rv-live{background:linear-gradient(135deg,#7c4dff,#2f6fe0);color:#fff;border-radius:18px;padding:12px 16px;font-weight:800;display:flex;align-items:center;gap:10px;animation:fxUp .4s both}
+
+/* podium celebration */
+.celebrate{position:relative;overflow:hidden;border-radius:24px;margin:10px 0 18px;padding:26px 10px 0;min-height:440px;color:#fff;
+  background:radial-gradient(ellipse at 50% 110%,#3b2a8f 0%,#1b1f4e 55%,#0b0f2e 100%);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.celebrate canvas.fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.celebrate .beam{position:absolute;bottom:-10%;width:180px;height:140%;transform-origin:50% 100%;background:linear-gradient(to top,rgba(255,230,120,.32),transparent 75%);filter:blur(6px);animation:beam 6s ease-in-out infinite alternate}
+.celebrate .beam.b1{left:12%;animation-delay:-1s}.celebrate .beam.b2{left:44%;animation-delay:-3s}.celebrate .beam.b3{right:12%}
+@keyframes beam{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.celebrate h2{position:relative;text-align:center;color:#ffd23f;font-size:clamp(1.6rem,3.4vw,2.6rem);margin:0;text-shadow:0 4px 18px rgba(0,0,0,.5);animation:fxUp .6s both}
+.celebrate .podium{position:relative;background:none;box-shadow:none;margin:18px 0 0;gap:22px}
+.celebrate .pod{opacity:0;transform:translateY(60px)}
+.celebrate .pod.in{animation:podIn .8s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes podIn{to{opacity:1;transform:none}}
+.celebrate .pod .who{color:#fff;font-size:1.2rem;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.celebrate .pod .pts{color:#ffd23f}
+.celebrate .pod svg.bud{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.celebrate .pod.p1 svg.bud{animation:scBob 1.4s ease-in-out infinite}
+.celebrate .pod .bar{box-shadow:0 -6px 30px rgba(255,210,63,.35)}
+.celebrate .crown{display:block;font-size:2.4rem;line-height:1;animation:scBob 1.2s ease-in-out infinite}
+.celebrate .skip{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:800}
+
+.sg-world{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:6px}
+.sg-world .th-badge{font-size:1.4rem;padding:6px 20px 6px 8px}.sg-world .th-ic{width:46px;height:46px}
+.sg-world p{margin:0;color:#7c4dff!important;font-weight:900}
+.celebrate.small{min-height:0;padding:16px 6px 0;margin:12px 0}
+.celebrate.small h2{font-size:1.4rem}
+.celebrate.small .podium{gap:10px;margin-top:8px}
+.celebrate.small .pod .who{font-size:.95rem}
+.celebrate.small .crown{font-size:1.6rem}
+body[data-th] .qbar .journey{margin-bottom:2px}

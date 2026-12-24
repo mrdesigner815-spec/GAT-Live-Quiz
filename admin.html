@@ -149,6 +149,18 @@
 .sg-board .v{font-family:"Lexend";font-weight:800;font-size:1.3rem;color:var(--navy);text-align:left}
 @media (max-width:700px){.sg-board li{grid-template-columns:36px 44px 1fr 90px}.sg-board .bar,.sg-board .fire{display:none}}
 .pod svg.bud{display:block;margin:0 auto 4px}
+
+.thpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.thpick button{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 6px;font-weight:800;color:var(--navy);transition:transform .12s,border-color .2s}
+.thpick button .ti{width:42px;height:42px;display:grid;place-items:center;font-size:1.8rem}.thpick button .ti svg{width:100%;height:100%}
+.thpick button.on{border-color:#7c4dff;background:#f3f0ff;transform:translateY(-2px)}
+.stage[data-th]{background:#13234f;padding:18px 22px 22px;min-height:78vh;overflow:hidden}
+.stage[data-th] #stageIn > :not(.journey), .rv-stage[data-th] .rv-in > :not(.journey){background:rgba(255,255,255,.94);border-radius:18px;padding:12px 16px;margin:0 0 12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.stage[data-th] .sg-q{margin:0 auto 12px}
+.stage[data-th] .sg-count{padding:24px 10px}
+.rv-stage{min-height:0}
+.rv-wrong{font-weight:700}.rv-wrong summary{cursor:pointer;color:var(--navy)}.rv-wrong .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rv-wrong .jchip{background:#f3f6fb;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -197,6 +209,8 @@
           <label class="mode"><input type="radio" name="mode" value="live"> <b>مباشر بسرعة كل طالب</b><small>الكل يبدأ معًا وكل طالب يمشي بسرعته، وأنت تشوف كروتهم لحظيًا.</small></label>
           <label class="mode"><input type="radio" name="mode" value="async"> <b>في أي وقت</b><small>كل طالب يدخل متى ما ناسبه حتى موعد النهاية، والترتيب يتحدّث.</small></label>
         </div>
+        <div class="field"><span>عالم الأسئلة</span>
+          <div class="thpick" id="thPick" role="radiogroup" aria-label="عالم الأسئلة"></div></div>
         <div class="grid2">
           <label class="field" id="minWrap" hidden><span id="minLbl">مدة الاختبار (دقائق)</span><input type="number" id="nfMin" min="1" max="600" value="30"></label>
           <label class="field" id="dlWrap" hidden><span>مفتوح حتى (بتوقيت جهازك)</span><input type="datetime-local" id="nfDead"></label>
@@ -238,7 +252,7 @@
       <button class="btn ghost sm" id="delBtn" type="button" style="color:var(--bad)">حذف الاختبار</button>
     </div>
     <div class="vtabs hidden" id="vtabs" role="tablist"><button class="on" data-v="stage" type="button">🎮 شاشة العرض</button><button data-v="cards" type="button">📋 كروت الطلاب</button></div>
-    <section class="stage hidden" id="stage" aria-live="polite"></section>
+    <section class="stage hidden" id="stage" aria-live="polite"><div id="stageIn"></div></section>
     <div class="joinbox" id="joinBox">
       <div class="qr" id="qr" aria-label="رمز QR للدخول"></div>
       <div>
@@ -251,6 +265,7 @@
       </div>
     </div>
     <div id="podium"></div>
+    <section class="card hidden" id="rvBox"></section>
     <div class="layout" id="cardsView">
       <div>
         <div class="pgrid" id="pGrid"></div>
@@ -267,6 +282,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="bg.js"></script>
 <script src="common.js"></script>
+<script src="themes.js"></script>
 <script src="fun.js"></script>
 <script src="answers.js"></script>
 <script>
@@ -363,6 +379,13 @@ async function loadSessions(){
      <button class="btn navy sm" data-open="${s.id}" type="button">افتح اللوحة</button></li>`).join('') : '<li class="empty">لا توجد اختبارات بعد. أنشئ أول اختبار من الأعلى.</li>';
   $$('[data-open]').forEach(b => b.onclick = () => openDash(b.dataset.open));
 }
+let thPick = 'mix';
+function paintThPick(){
+  $('#thPick').innerHTML = THEME.PICK.map(t => `<button type="button" role="radio" aria-checked="${t.id === thPick}" class="${t.id === thPick ? 'on' : ''}" data-th="${t.id}">
+    <span class="ti">${t.id === 'mix' ? '🎲' : THEME.ICON[t.id]}</span><b>${t.n}</b></button>`).join('');
+  $$('#thPick button').forEach(b => b.onclick = () => { thPick = b.dataset.th; paintThPick(); });
+}
+paintThPick();
 const statusAr = s => ({ lobby: 'في الانتظار', running: 'يعمل', paused: 'متوقف مؤقتًا', ended: 'انتهى' }[s] || s);
 $('#newForm').onsubmit = async e => {
   e.preventDefault(); $('#newErr').textContent = ''; FUN.unlock();
@@ -373,6 +396,8 @@ $('#newForm').onsubmit = async e => {
   else if (mode === 'live' && !(min > 0)) return $('#newErr').textContent = 'اكتب مدة الاختبار بالدقائق.';
   try {
     const r = await rpc('gq_admin_create', { p_tok: tok, p_test: $('#nfTest').value, p_mode: mode, p_minutes: mode === 'host' || isNaN(min) ? 0 : min, p_deadline: dl, p_title: $('#nfTitle').value });
+    const th = THEME.PICK.findIndex(x => x.id === thPick);
+    if (th > 0) await rpc('gq_admin_control', { p_tok: tok, p_session: r.id, p_action: 'theme', p_value: th });
     toast('تم إنشاء الاختبار ✓ الرمز ' + r.code, 'ok'); openDash(r.id);
   } catch (err) { if (err.code === 'AUTH') return guard(() => { throw err; }); $('#newErr').textContent = err.message; }
 };
@@ -442,10 +467,25 @@ function render(){
   if (lobby) FUN.music('lobby');
   // podium
   if (s.status === 'ended' && P.length) {
-    const t = P.slice(0, 3);
-    $('#podium').innerHTML = `<div class="podium">${[1,0,2].filter(i => t[i]).map(i => `<div class="pod p${i+1}">${FUN.avatar(t[i].avatar, 84)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(t[i].name)}</div><div class="pts">${val(t[i])}${!host && t[i].fsecs != null ? ' · ' + mmss(t[i].fsecs) : ''}</div><div class="bar">${i+1}</div></div>`).join('')}</div>`;
-    if (!celebrated.has(s.id)) { celebrated.add(s.id); FUN.music(null); confetti(220); FUN.sfx('win'); }
-  } else $('#podium').innerHTML = '';
+    const t = P.slice(0, 3), sig = s.id + ':' + t.map(p => p.id + p.points + p.score).join(',');
+    if ($('#podium').dataset.sig !== sig) {
+      $('#podium').dataset.sig = sig;
+      const first = !celebrated.has(s.id);
+      $('#podium').innerHTML = `<div class="celebrate" id="celeb"><span class="beam b1"></span><span class="beam b2"></span><span class="beam b3"></span>
+        ${first ? '<button class="skip" type="button" id="celebSkip">تخطَّ ⏭</button>' : ''}
+        <h2>🏆 أبطال التحدي 🏆</h2>
+        <div class="podium">${[1,0,2].filter(i => t[i]).map(i => `<div class="pod p${i+1} ${first ? '' : 'in'}" data-r="${i}">${i === 0 ? '<span class="crown">👑</span>' : ''}${FUN.avatar(t[i].avatar, i === 0 ? 110 : 88)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(t[i].name)}</div><div class="pts">${val(t[i])}${!host && t[i].fsecs != null ? ' · ' + mmss(t[i].fsecs) : ''}</div><div class="bar">${i+1}</div></div>`).join('')}</div></div>`;
+      if (first) {
+        celebrated.add(s.id); FUN.music(null);
+        const order = [2, 1, 0].filter(i => t[i]), timers = [];
+        const showPod = (r, last) => { const el = $(`#celeb .pod[data-r="${r}"]`); if (el) el.classList.add('in'); FUN.sfx(last ? 'fanfare' : 'pop'); if (last) { confetti(260); THEME.fireworks($('#celeb'), 10000); setTimeout(() => confetti(200), 1800); } };
+        FUN.sfx('drum');
+        order.forEach((r, k) => timers.push(setTimeout(() => { if (k < order.length - 1) FUN.sfx('drum'); showPod(r, k === order.length - 1); }, 1300 + k * 1500)));
+        $('#celebSkip').onclick = () => { timers.forEach(clearTimeout); $$('#celeb .pod').forEach(x => x.classList.add('in')); FUN.sfx('fanfare'); confetti(200); THEME.fireworks($('#celeb'), 6000); $('#celebSkip').remove(); };
+      }
+    }
+  } else { $('#podium').innerHTML = ''; $('#podium').dataset.sig = ''; }
+  renderReview();
   // views
   const showStage = host && view === 'stage' && s.status !== 'ended' && D.host.phase !== 'lobby';
   $('#stage').classList.toggle('hidden', !showStage);
@@ -481,9 +521,10 @@ function renderCards(){
 
 // ----- host stage -----
 function renderStage(){
-  const h = D.host, q = h.q, st = $('#stage'), P = D.players, total = D.total;
+  const h = D.host, q = h.q, st = $('#stageIn'), P = D.players, total = D.total;
   const key = h.q_index + ':' + h.phase;
-  if (h.phase === 'lobby' || D.session.status === 'ended') { clearInterval(stageT); return; }
+  if (h.phase === 'lobby' || D.session.status === 'ended') { clearInterval(stageT); THEME.apply($('#stage'), null); return; }
+  S.th = THEME.forQ(D.session.theme, h.q_index); THEME.apply($('#stage'), S.th);
   if (h.phase === 'question') {
     S.startsAt = Date.now() + Math.max(0, h.starts_in || 0) * 1000;
     S.qLeft = h.q_left; S.qLeftAt = Date.now();
@@ -501,7 +542,7 @@ function renderStage(){
   const first = S.key !== key; S.key = key; st.dataset.answers = String(h.answers.length);
   if (h.phase === 'reveal') {
     if (first) { FUN.music(null); FUN.sfx('gong'); }
-    st.innerHTML = `<div class="sg-top"><span class="qtype">السؤال ${h.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
+    st.innerHTML = THEME.journey(S.th, h.q_index, total) + `<div class="sg-top">${THEME.badge(S.th)}<span class="qtype">السؤال ${h.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
         <button class="btn primary" id="sgBoard" type="button">لوحة الترتيب ←</button></div>
       <h2 class="sg-q en">${ANS.hl(q.q)}</h2>${chartHTML(q, h)}
       ${h.expl ? `<div class="clue big"><b>💡 الشرح:</b> ${esc(h.expl)}</div>` : ''}`;
@@ -509,7 +550,7 @@ function renderStage(){
   } else if (h.phase === 'board') {
     const top = P.slice(0, 5), last = h.q_index + 1 >= total;
     FUN.sfx('pop');
-    st.innerHTML = `<div class="sg-top"><h2 style="margin:0">🏆 الترتيب بعد السؤال ${h.q_index + 1}</h2><span class="grow"></span>
+    st.innerHTML = THEME.journey(S.th, h.q_index, total) + `<div class="sg-top">${THEME.badge(S.th)}<h2 style="margin:0">🏆 الترتيب بعد السؤال ${h.q_index + 1}</h2><span class="grow"></span>
         <button class="btn primary" id="sgNext" type="button">${last ? 'النتائج النهائية 🏁' : 'السؤال التالي ←'}</button></div>
       <ol class="sg-board">${top.map((p, i) => `<li style="--w:${Math.max(8, (p.points || 0) / Math.max(1, top[0].points || 1) * 100)}%;animation-delay:${i * .12}s">
         <span class="r">${i+1}</span>${FUN.avatar(p.avatar, 52)}<span class="n">${esc(p.name)}</span>${p.streak >= 2 ? `<span class="fire">🔥${p.streak}</span>` : ''}<span class="bar"><i></i></span><span class="v">${(p.points||0).toLocaleString('en')}</span></li>`).join('')}</ol>
@@ -518,13 +559,13 @@ function renderStage(){
   }
 }
 function paintQuestion(){
-  const h = D.host, q = h.q, st = $('#stage'), now = Date.now();
+  const h = D.host, q = h.q, st = $('#stageIn'), now = Date.now(), th = S.th || THEME.forQ(D.session.theme, h.q_index), jr = THEME.journey(th, h.q_index, D.total);
   if (!q) return;
   if (now < S.startsAt) {
     const n = Math.ceil((S.startsAt - now) / 1000);
     if (S.ticked !== n) {
       S.ticked = n; FUN.sfx('tick');
-      st.innerHTML = `<div class="sg-count"><p>السؤال ${h.q_index + 1} من ${D.total}</p><div class="qmeta" style="justify-content:center"><span class="qtype">${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ سؤال ذهبي ×2</span>' : ''}</div>
+      st.innerHTML = jr + `<div class="sg-count"><div class="sg-world">${THEME.badge(th)}<p>${THEME.LIST[th].tip}</p></div><p>السؤال ${h.q_index + 1} من ${D.total}</p><div class="qmeta" style="justify-content:center"><span class="qtype">${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ سؤال ذهبي ×2</span>' : ''}</div>
         <h2 class="sg-q en">${ANS.hl(q.q)}</h2><div class="sg-num">${n}</div></div>`;
     }
     return;
@@ -533,7 +574,7 @@ function paintQuestion(){
   if (!S.shown) {
     S.shown = true; FUN.sfx('go'); FUN.music('think');
     const isRead = D.passage && q.s === D.sections.length - 1;
-    st.innerHTML = `<div class="sg-top"><span class="qtype">السؤال ${h.q_index + 1} / ${D.total} · ${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
+    st.innerHTML = jr + `<div class="sg-top">${THEME.badge(th)}<span class="qtype">السؤال ${h.q_index + 1} / ${D.total} · ${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
         <button class="btn ghost sm" id="sgAdd" type="button">+10 ث</button><button class="btn navy sm" id="sgReveal" type="button">اكشف الإجابة الآن</button></div>
       <div class="sg-main ${isRead ? 'read' : ''}">
         ${isRead ? `<div class="sg-psg en"><h3>${esc(D.passage.title)}</h3>${D.passage.paras.map((x,i) => `<p><b>${i+1}</b> ${esc(x)}</p>`).join('')}</div>` : ''}
@@ -576,6 +617,49 @@ function chartHTML(q, h){
   return '';
 }
 
+
+// ----- review any question by its number (after the session ends) -----
+let RV = { q: null, data: null };
+function renderReview(){
+  const box = $('#rvBox'), s = D.session, P = D.players, total = D.total;
+  if (s.status !== 'ended' || !P.length) { box.classList.add('hidden'); box.dataset.sig = ''; RV = { q: null, data: null }; return; }
+  box.classList.remove('hidden');
+  const pct = i => { const a = P.map(p => p.ans[String(i)]).filter(x => x === true || x === false); return a.length ? a.filter(Boolean).length / a.length : null; };
+  const grid = Array.from({ length: total }, (_, i) => { const r = pct(i), c = r == null ? '' : r >= .75 ? 'ok' : r >= .4 ? 'mid' : 'bad';
+    return `<button type="button" class="${c} ${RV.q === i ? 'on' : ''}" data-rq="${i}" title="${r == null ? '' : Math.round(r * 100) + '% أجابوا صح'}" aria-label="السؤال ${i + 1}">${i + 1}${s.review_q === i ? '📱' : ''}</button>`; }).join('');
+  const sig = grid + '|' + s.review_q + '|' + (RV.data ? RV.data.i + ':' + RV.data.answers.length : '');
+  if (box.dataset.sig === sig) return; box.dataset.sig = sig;
+  box.innerHTML = `<h2>🔁 راجع أي سؤال برقمه</h2>
+    <p class="muted" style="margin:0">اختر رقم السؤال لتعرضه على الشاشة مع الإجابة الصحيحة والشرح، وتقدر تعرضه على جوالات الطلاب ليشوف كل طالب إجابته. الأخضر سهل، والأحمر صعب على الطلاب.</p>
+    <div class="rv-grid">${grid}</div><div id="rvDetail"></div>`;
+  box.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => openReview(+b.dataset.rq));
+  if (RV.data) paintReview();
+}
+async function openReview(i){
+  try {
+    RV.q = i; RV.data = await rpc('gq_admin_review', { p_tok: tok, p_session: sid, p_q: i });
+    FUN.sfx('pop'); $('#rvBox').dataset.sig = ''; renderReview();
+    const d = $('#rvDetail'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) { if (err.code === 'AUTH') return guard(() => { throw err; }); toast(err.message, 'bad'); }
+}
+function paintReview(){
+  const d = RV.data, q = d.q, th = THEME.forQ(D.session.theme, d.i), onPhones = D.session.review_q === d.i;
+  const wrong = d.answers.filter(a => !a.c), isRead = d.passage && q.s === D.sections.length - 1;
+  $('#rvDetail').innerHTML = `<div class="stage rv-stage" id="rvStage"><div class="rv-in">
+    <div class="sg-top">${THEME.badge(th)}<span class="qtype">السؤال ${d.i + 1} / ${d.total} · ${FUN.TYPE_AR[q.t]}</span><span class="grow"></span>
+      <button class="btn ghost sm" id="rvPrev" type="button" ${d.i === 0 ? 'disabled' : ''}>→ السابق</button>
+      <button class="btn ghost sm" id="rvNext" type="button" ${d.i + 1 >= d.total ? 'disabled' : ''}>التالي ←</button>
+      <button class="btn ${onPhones ? 'ghost' : 'primary'}" id="rvPush" type="button">${onPhones ? '📱 أخفِه من الجوالات' : '📱 اعرضه على جوالات الطلاب'}</button></div>
+    ${isRead ? `<details class="sg-psg en"><summary>📖 ${esc(d.passage.title)}</summary>${d.passage.paras.map((x, k) => `<p><b>${k + 1}</b> ${esc(x)}</p>`).join('')}</details>` : ''}
+    <h2 class="sg-q en">${ANS.hl(q.q)}</h2>${chartHTML(q, d)}
+    ${d.expl ? `<div class="clue big"><b>💡 الشرح:</b> ${esc(d.expl)}</div>` : ''}
+    <div class="rv-wrong">${wrong.length ? `<details><summary>أخطأ في هذا السؤال ${wrong.length} من ${d.answers.length} (اضغط لعرض الأسماء لك)</summary><div class="chips">${wrong.map(a => `<span class="jchip">${FUN.avatar(a.avatar, 26)}${esc(a.name)}</span>`).join('')}</div></details>` : `✓ كل من أجاب على هذا السؤال أجاب صح (${d.answers.length})`}</div>
+  </div></div>`;
+  THEME.apply($('#rvStage'), th);
+  $('#rvPrev').onclick = () => openReview(d.i - 1);
+  $('#rvNext').onclick = () => openReview(d.i + 1);
+  $('#rvPush').onclick = () => control('review', onPhones ? -1 : d.i);
+}
 async function control(action, value = null, player = null){
   try { await rpc('gq_admin_control', { p_tok: tok, p_session: sid, p_action: action, p_value: value, p_player: player }); await poll(); }
   catch (err) { if (err.code === 'AUTH') return guard(() => { throw err; }); toast(err.message, 'bad'); }

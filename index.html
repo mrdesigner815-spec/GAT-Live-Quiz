@@ -145,6 +145,7 @@
     <div class="qbar">
       <div class="row"><span class="timer" id="qTimer" aria-live="off">--:--</span><b id="qProg" class="en" style="text-align:center"></b><span class="pts"><span id="qPts">0</span> <small>نقطة</small> <span class="streak" id="qStreak"></span></span></div>
       <div class="prog" aria-hidden="true"><i id="qBar"></i></div>
+      <div id="qJourney"></div>
     </div>
     <section class="card">
       <div class="qmeta"><span class="sec" id="qSec"></span><span class="qtype" id="qType"></span><span class="gold hidden" id="qGold">⭐ سؤال ذهبي ×2</span></div>
@@ -163,8 +164,9 @@
 
   <!-- HOST-PACED (phone) -->
   <main id="vHost" class="hidden">
-    <div class="qbar"><div class="row"><span class="pts" id="hRank"></span><b id="hProg" class="en"></b><span class="pts"><span id="hPts">0</span> <small>نقطة</small> <span class="streak" id="hStreak"></span></span></div></div>
+    <div class="qbar"><div class="row"><span class="pts" id="hRank"></span><b id="hProg" class="en"></b><span class="pts"><span id="hPts">0</span> <small>نقطة</small> <span class="streak" id="hStreak"></span></span></div><div id="hJourney"></div></div>
     <section class="card hcard hidden" id="hCount">
+      <div class="sg-world" id="hcWorld"></div>
       <p class="muted" id="hcLabel"></p>
       <div class="qmeta" style="justify-content:center"><span class="qtype" id="hcType"></span><span class="gold hidden" id="hcGold">⭐ سؤال ذهبي ×2</span></div>
       <div class="bignum" id="hcNum">3</div>
@@ -204,6 +206,13 @@
       <ol class="board" id="dnBoard"></ol>
       <p class="muted" id="dnWait"></p>
     </section>
+    <section class="card" id="dnReview">
+      <h2>🔁 راجع إجاباتك</h2>
+      <p class="muted" id="rvNote" style="margin:0">اضغط رقم أي سؤال لتشوف إجابتك والإجابة الصحيحة والشرح.</p>
+      <div id="rvLive"></div>
+      <div class="rv-grid" id="rvGrid"></div>
+      <div id="rvItem"></div>
+    </section>
     <div id="channel2"></div>
   </main>
 
@@ -213,6 +222,7 @@
 
 <script src="bg.js"></script>
 <script src="common.js"></script>
+<script src="themes.js"></script>
 <script src="fun.js"></script>
 <script src="answers.js"></script>
 <script>
@@ -226,7 +236,7 @@ let budPick = Math.floor(Math.random() * FUN.BUD.length);
 const LAST = { points: 0, streak: 0 };
 
 const views = ['vJoin','vLobby','vReady','vQuiz','vHost','vDone'];
-function show(v){ views.forEach(id => $('#'+id).classList.toggle('hidden', id !== v)); }
+function show(v){ views.forEach(id => $('#'+id).classList.toggle('hidden', id !== v)); if (v !== 'vQuiz' && v !== 'vHost') THEME.apply(document.body, null); }
 const storeKey = c => 'gq_player_' + c;
 
 // sound toggle
@@ -299,7 +309,7 @@ async function refresh(first){
   $('#pauseBox').classList.toggle('hidden', st.status !== 'paused' || st.finished);
   $('#hdrBadge').textContent = st.mode === 'host' ? 'تحدّي العرض' : st.mode === 'live' ? 'مباشر' : 'مفتوح حتى موعد';
 
-  if (st.status === 'ended' || (st.mode !== 'host' && st.finished)) { FUN.music(null); await showDone(); return schedule(st.status === 'ended' ? 15000 : 5000); }
+  if (st.status === 'ended' || (st.mode !== 'host' && st.finished)) { FUN.music(null); await showDone(); return schedule(st.status === 'ended' ? 3000 : 5000); }
   if (st.mode === 'host') { if (st.points == null) st.points = LAST.points; else LAST.points = st.points; if (st.streak == null) st.streak = LAST.streak; else LAST.streak = st.streak; return hostTick(); }
   setLeft(st.left);
   if (st.mode === 'live' && st.status === 'lobby') { showLobby(); return schedule(2000); }
@@ -377,6 +387,8 @@ function renderQ(){
   $('#qType').textContent = FUN.TYPE_AR[q.t] || '';
   $('#qGold').classList.toggle('hidden', !q.gold);
   setPassage($('#qPassage'), q, Q.sections, Q.passage);
+  const th = THEME.forQ(st.theme, cur); THEME.apply(document.body, th);
+  $('#qJourney').innerHTML = THEME.journey(th, cur, total());
   $('#qNum').textContent = `Question ${cur + 1} of ${total()}`;
   $('#qText').innerHTML = ANS.hl(q.q);
   const a = ansOf(cur);
@@ -437,6 +449,8 @@ function hostTick(){
   $('#hProg').textContent = `${h.q_index + 1} / ${st.total}`;
   $('#hRank').textContent = h.phase === 'question' ? FUN.avatarName(st.avatar) : `#${st.rank}`;
   const key = h.q_index + ':' + h.phase;
+  const th = THEME.forQ(st.theme, h.q_index); THEME.apply(document.body, th);
+  if ($('#hJourney').dataset.k !== th + h.q_index) { $('#hJourney').dataset.k = th + h.q_index; $('#hJourney').innerHTML = THEME.journey(th, h.q_index, st.total); $('#hcWorld').innerHTML = THEME.badge(th) + `<p>${THEME.LIST[th].tip}</p>`; }
   const sections = ['hCount','hQ','hWait','hRes','hBoard'];
   const showS = id => sections.forEach(s => $('#'+s).classList.toggle('hidden', s !== id));
   const q = h.q;
@@ -521,6 +535,7 @@ async function showDone(){
   $('#dnHead').textContent = pct >= 90 ? 'أداء بطل! 🏆' : pct >= 70 ? 'أحسنت! 👏' : pct >= 50 ? 'بداية جيدة 💪' : 'لا تستسلم! 📚';
   $('#dnMsg').textContent = pct >= 70 ? 'استمر على نفس المستوى، وراجع الأسئلة التي أخطأت فيها.' : 'راجع درسَي GAT in 5 الأول والثاني على يوتيوب، ثم جرّب اختبارات الدروس القصيرة.';
   if (!celebrated && pct >= 70) { celebrated = true; confetti(); FUN.sfx('win'); }
+  paintReview();
   try {
     const b = await rpc('gq_board', { p_player: me.player_id, p_token: me.token });
     const rows = b.rows, host = b.mode === 'host'; const myIdx = rows.findIndex(r => r.id === b.me);
@@ -530,13 +545,54 @@ async function showDone(){
     $('#dnWait').textContent = ended ? 'انتهى التحدي، وهذا الترتيب النهائي.' : `أنهى ${finishedCount} من ${rows.length}. الترتيب يتحدّث تلقائيًا حتى نهاية الاختبار.`;
     const val = r => host ? (r.points||0).toLocaleString('en') : `${r.score}/${st.total}`;
     const top = rows.slice(0, 3);
-    $('#dnPodium').innerHTML = ended && top.length ? `<div class="podium">${[1,0,2].filter(i => top[i]).map(i => `<div class="pod p${i+1}">${FUN.avatar(top[i].avatar, 56)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(top[i].name)}</div><div class="pts2">${val(top[i])}</div><div class="bar">${i+1}</div></div>`).join('')}</div>` : '';
-    if (ended && myIdx >= 0 && myIdx < 3 && !boardShown) { boardShown = true; confetti(180); FUN.sfx('win'); }
+    const psig = ended ? top.map(r => r.id).join(',') : '';
+    if ($('#dnPodium').dataset.sig !== psig) { $('#dnPodium').dataset.sig = psig;
+    $('#dnPodium').innerHTML = ended && top.length ? `<div class="celebrate small" id="dnCeleb"><span class="beam b1"></span><span class="beam b3"></span><h2>🏆 الأبطال</h2><div class="podium">${[1,0,2].filter(i => top[i]).map(i => `<div class="pod in p${i+1}">${i === 0 ? '<span class="crown">👑</span>' : ''}${FUN.avatar(top[i].avatar, i === 0 ? 70 : 56)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(top[i].name)}</div><div class="pts2">${val(top[i])}</div><div class="bar">${i+1}</div></div>`).join('')}</div></div>` : '';
+    if (ended && top.length) THEME.fireworks($('#dnCeleb'), myIdx >= 0 && myIdx < 3 ? 9000 : 4000); }
+    if (ended && myIdx >= 0 && myIdx < 3 && !boardShown) { boardShown = true; confetti(180); FUN.sfx('fanfare'); }
     const row = (r, i) => `<li class="${r.id === b.me ? 'me' : ''}"><span class="r">${i+1}</span>${FUN.avatar(r.avatar, 30)}<span class="nm">${esc(r.name)}</span><span class="sc">${val(r)}</span></li>`;
     let html = rows.slice(0, 10).map(row).join('');
     if (myIdx >= 10) html += row(rows[myIdx], myIdx);
     $('#dnBoard').innerHTML = html;
   } catch (_) {}
+}
+
+// ----- review: any question by its number -----
+let RV = null, rvOpen = null, rvLiveSeen = null;
+function myAnsHTML(q, a){
+  if (a == null) return '<span class="tag none">ما جاوبت</span>';
+  if (q.t === 'mcq' || q.t === 'tf') return `<b class="en">${esc(q.c[a] != null ? q.c[a] : String(a))}</b>`;
+  if (q.t === 'type') return `<b class="en">${esc(String(a))}</b>`;
+  if (q.t === 'order' && Array.isArray(a)) return `<ol class="keyorder en">${a.map(k => `<li>${esc(q.items[k] != null ? q.items[k] : k)}</li>`).join('')}</ol>`;
+  return `<b>${esc(JSON.stringify(a))}</b>`;
+}
+function itemHTML(it, sections, passage){
+  const q = it.q, m = it.mine, th = THEME.forQ(st.theme, it.i);
+  const isRead = !!passage && sections && q.s === sections.length - 1;
+  return `<div class="rv-card" id="rvCard"><div class="qmeta">${THEME.badge(th)}<span class="qtype">السؤال ${it.i + 1} · ${FUN.TYPE_AR[q.t]}</span></div>
+    ${isRead ? `<details class="passage"><summary>📖 القطعة</summary><div class="psg">${passageHTML(passage)}</div></details>` : ''}
+    <p class="qtext en">${ANS.hl(q.q)}</p>
+    <div class="rv-mine">إجابتك: ${myAnsHTML(q, m ? m.answer : null)} ${m ? `<span class="tag ${m.correct ? 'ok' : 'bad'}">${m.correct ? '✓ صحيحة' : '✗ خطأ'}</span>` : ''}</div>
+    <p style="margin:6px 0;font-weight:800">الإجابة الصحيحة:</p>${ANS.keyHTML(q, it.key)}
+    ${it.expl ? `<div class="clue"><b>💡 الشرح:</b> ${esc(it.expl)}</div>` : ''}</div>`;
+}
+async function paintReview(){
+  const box = $('#dnReview');
+  if (st.status !== 'ended') { $('#rvNote').textContent = 'تقدر تراجع كل سؤال بإجابتك والإجابة الصحيحة بعد ما ينتهي الاختبار للجميع.'; $('#rvGrid').innerHTML = ''; $('#rvItem').innerHTML = ''; $('#rvLive').innerHTML = ''; return; }
+  $('#rvNote').textContent = 'اضغط رقم أي سؤال لتشوف إجابتك والإجابة الصحيحة والشرح. الأخضر صح والأحمر خطأ.';
+  if (!RV) { try { RV = await rpc('gq_review', { p_player: me.player_id, p_token: me.token }); } catch (_) { return; } }
+  const items = RV.items || [];
+  $('#rvGrid').innerHTML = items.map(it => `<button type="button" class="${!it.mine ? '' : it.mine.correct ? 'ok' : 'bad'} ${rvOpen === it.i ? 'on' : ''}" data-ri="${it.i}" aria-label="السؤال ${it.i + 1}">${it.i + 1}</button>`).join('');
+  $$('[data-ri]', box).forEach(b => b.onclick = () => { rvOpen = +b.dataset.ri; FUN.sfx('pop'); paintReview(); setTimeout(() => { const c = $('#rvCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); });
+  // the teacher is showing a question on the big screen
+  const L = st.review;
+  if (L) {
+    $('#rvLive').innerHTML = `<div class="rv-live">📺 المعلم يعرض الآن السؤال ${L.i + 1}، وهذي إجابتك فيه 👇</div>`;
+    if (rvLiveSeen !== L.i) { rvLiveSeen = L.i; rvOpen = L.i; FUN.sfx('pop'); setTimeout(() => { const c = $('#rvCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }
+  } else { $('#rvLive').innerHTML = ''; rvLiveSeen = null; }
+  const it = items.find(x => x.i === rvOpen);
+  const html = it ? itemHTML(it, RV.sections, RV.passage) : '';
+  if ($('#rvItem').dataset.k !== String(rvOpen)) { $('#rvItem').dataset.k = String(rvOpen); $('#rvItem').innerHTML = html; }
 }
 })();
 </script>
