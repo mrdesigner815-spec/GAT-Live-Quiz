@@ -106,7 +106,7 @@ const GQ = (() => {
   const LINKS = [
     { k: 'yt', t: 'يوتيوب', s: '@GATMentor: الدروس كاملة', u: 'https://www.youtube.com/@GATMentor' },
     { k: 'ig', t: 'إنستغرام', s: 'gat.mentor', u: 'https://www.instagram.com/gat.mentor' },
-    { k: 'tt', t: 'تيك توك', s: '@mr..designer16', u: 'https://www.tiktok.com/@mr..designer16' },
+    { k: 'tt', t: 'تيك توك', s: '@gatmentor', u: 'https://www.tiktok.com/@gatmentor' },
     { k: 'fb', t: 'فيسبوك', s: 'GAT Mentor', u: 'https://www.facebook.com/profile.php?id=61597587524017' },
     { k: 'pt', t: 'اختبار تحديد المستوى المجاني', s: 'القسم اللفظي إنجليزي', u: 'https://mrdesigner815-spec.github.io/GAT-Placement-Test' }
   ];
@@ -139,7 +139,7 @@ const GQ = (() => {
       '🌐 تابعنا على كل المنصات:',
       '▶️ يوتيوب: youtube.com/@GATMentor',
       '📸 إنستغرام: instagram.com/gat.mentor',
-      '🎵 تيك توك: tiktok.com/@mr..designer16',
+      '🎵 تيك توك: tiktok.com/@gatmentor',
       '📘 فيسبوك: facebook.com/profile.php?id=61597587524017',
       '',
       'اختبار تحديد المستوى المجاني: mrdesigner815-spec.github.io/GAT-Placement-Test',
